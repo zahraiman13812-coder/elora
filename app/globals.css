@@ -76,3 +76,42 @@ body{background:var(--cream)}
 }
 @media(max-width:360px){.mobile-bottom-nav{inset-inline:7px;gap:2px;padding:5px}.mobile-tab{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.mobile-tab,.size-guide-trigger{transition:none}.mobile-tab:active,.size-guide-trigger:active{transform:none}}
+
+@font-face{font-family:Ferdosi;src:url('/assets/W_ferdosi.ttf') format('truetype');font-display:swap}
+body h1,body h2,body h3,.scene-current span{font-family:Ferdosi,Persian,serif;letter-spacing:normal}
+.atelier{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:37% 63%;align-items:center;min-height:max(630px,calc(100svh - 105px));padding:3vh 6% 3vh 2%;background:#f6ecda}
+.atelier:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#f6ecda 2%,#f6ecdaeb 25%,#f6ecda40 61%,#ead4ad15),url('/assets/showroom.webp') 90% 50%/cover}
+.atelier-copy{padding-right:7%}
+.signature{display:flex;align-items:center;gap:14px;font:600 14px Elora,serif;letter-spacing:.28em;color:#775331}
+.signature:before{content:'';height:1px;width:42px;background:#a58254}
+.atelier-copy h1{font:400 clamp(65px,6.6vw,120px)/1.12 Ferdosi,Persian,serif;letter-spacing:0;margin:22px 0;color:#482f21}
+.atelier-copy p{font-size:clamp(14px,1.15vw,19px);margin-bottom:26px}
+.atelier-copy .btn{min-width:195px;justify-content:space-between}
+.atelier-exhibit{text-align:center;min-width:0}
+.atelier-stage{height:clamp(410px,59svh,690px);position:relative;perspective:1150px;touch-action:pan-y;cursor:grab;user-select:none;direction:ltr}
+.atelier-stage:active{cursor:grabbing}
+.atelier-wheel{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rise,0deg)) rotateY(var(--tilt,0deg));transition:transform .35s ease-out}
+.atelier-frame{position:absolute;top:50%;left:50%;height:min(91%,40vw);aspect-ratio:.6;padding:6px;border:1px solid #8a6136;background:linear-gradient(125deg,#b38a51,#fff4d8 22%,#c2a277 53%,#fff5db);box-shadow:0 24px 32px -17px #351b0bbd;transition:transform .65s var(--ease),opacity .4s;pointer-events:none}
+.atelier-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;border:1px solid #785236}
+.atelier-switch{position:relative;margin:10px auto 0;display:flex;align-items:center;justify-content:space-between;background:#fff9edee;border:1px solid #fff9eb;width:min(94%,365px);padding:10px 15px;border-radius:60px;box-shadow:0 12px 40px #44210821;backdrop-filter:blur(16px)}
+.atelier-switch button{border:1px solid #b89a77;background:transparent;border-radius:50%;display:grid;place-items:center;width:44px;height:44px}
+.atelier-switch button:hover{background:#533725;color:#fff}
+.atelier-switch small{font-size:12px;color:#704d34}
+.atelier-switch strong,.drag-tip{display:flex;align-items:center;justify-content:center;gap:8px}
+.drag-tip{font-size:12px;margin:9px auto;width:fit-content;background:#fff6e3d6;padding:2px 12px;border-radius:20px}
+@media(max-width:850px){
+.atelier{display:flex;flex-direction:column;justify-content:center;padding:30px 0 25px;min-height:calc(100svh - 145px)}
+.atelier:before{background:linear-gradient(#f7eddb 0%,#f7eddbea 23%,#f7eddb22 68%,#f7eddb),url('/assets/showroom.webp') center/cover}
+.atelier-copy{text-align:center;padding:0}
+.signature{justify-content:center;font-size:12px}
+.signature:before{display:none}
+.atelier-copy h1{font-size:clamp(40px,11vw,62px);margin:8px 0}
+.atelier-copy h1 br{display:none}
+.atelier-copy p{display:none}
+.atelier-copy .btn{font-size:13px;padding:5px 15px;min-width:0;min-height:38px}
+.atelier-exhibit{width:100%}
+.atelier-stage{height:clamp(280px,44svh,430px);perspective:800px}
+.atelier-frame{height:min(86%,78vw);padding:4px}
+.atelier-switch{margin:0 auto;width:min(91%,340px);font-size:14px;padding:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){.atelier-frame,.atelier-wheel{transition:none}}
