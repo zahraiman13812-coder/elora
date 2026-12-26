@@ -1,3 +1,3 @@
-import {cookies} from 'next/headers';
+import {logoutCustomer} from '../../../../lib/session.js';
 import {sameOrigin,json} from '../../../../lib/security.js';
-export async function POST(req){if(!sameOrigin(req))return json({error:'درخواست نامعتبر'},403);(await cookies()).delete('elora_admin');return json({ok:true})}
+export async function POST(req){if(!sameOrigin(req))return json({error:'درخواست نامعتبر'},403);await logoutCustomer();return json({ok:true})}

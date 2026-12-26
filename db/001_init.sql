@@ -39,3 +39,26 @@ CREATE INDEX IF NOT EXISTS variants_product_idx ON variants(product_id);
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders(created_at DESC);
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference text UNIQUE;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS model_url text NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS customers (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text UNIQUE NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS email_challenges (
+ id uuid PRIMARY KEY, email text NOT NULL, code_hash text NOT NULL, attempts integer NOT NULL DEFAULT 0,
+ expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), consumed_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS email_challenges_email_idx ON email_challenges(email,created_at DESC);
+CREATE TABLE IF NOT EXISTS customer_sessions (
+ token_hash text PRIMARY KEY, customer_id uuid NOT NULL REFERENCES customers(id),
+ expires_at timestamptz NOT NULL
+);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_id uuid REFERENCES customers(id);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'offline' CHECK(payment_method IN ('offline','bluepal'));
+CREATE INDEX IF NOT EXISTS orders_customer_idx ON orders(customer_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS payment_attempts (
+ order_id uuid PRIMARY KEY REFERENCES orders(id), callback_hash text UNIQUE NOT NULL,
+ amount_toman bigint NOT NULL CHECK(amount_toman>0), status text NOT NULL CHECK(status IN ('creating','pending','unknown','paid')),
+ track_id text UNIQUE, payment_url text, created_at timestamptz NOT NULL DEFAULT now(), verified_at timestamptz
+);
+ALTER TABLE payment_attempts ADD COLUMN IF NOT EXISTS last_checked_at timestamptz;
