@@ -64,3 +64,6 @@ CREATE TABLE IF NOT EXISTS payment_attempts (
 ALTER TABLE payment_attempts ADD COLUMN IF NOT EXISTS last_checked_at timestamptz;
 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS size_chart jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(size_chart)='array');
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS gallery jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipment jsonb;

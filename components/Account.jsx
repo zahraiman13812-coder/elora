@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSite } from "./Theme.jsx";
+import Shipment from "./Shipment.jsx";
 import Link from "next/link";
 import { api } from "./EmailLogin.jsx";
 const money = (n) => Number(n).toLocaleString("fa-IR") + " تومان";
@@ -102,6 +103,7 @@ export default function Account() {
                     : "پرداخت نشده"}
                 </p>
                 <code dir="ltr">{o.id}</code>
+                <Shipment order={o} />
                 {o.items?.map((i, n) => (
                   <p key={n}>
                     {i.name} · {i.size} · {i.color} · {i.quantity}

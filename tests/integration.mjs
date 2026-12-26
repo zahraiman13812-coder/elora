@@ -164,6 +164,7 @@ try {
     category: "test",
     description: "test",
     image: "/assets/blazer.webp",
+    gallery: ["/assets/coat.webp", "/assets/blouse.webp"],
     model_url: "/assets/test.glb",
     active: true,
     variants: [
@@ -182,6 +183,10 @@ try {
   a = await call("/api/catalog");
   assert.equal(a.d.products.length, 1);
   assert.equal(a.d.products[0].model_url, "/assets/test.glb");
+  assert.deepEqual(a.d.products[0].gallery, [
+    "/assets/coat.webp",
+    "/assets/blouse.webp",
+  ]);
   const v = a.d.products[0].variants[0];
   console.log("PASS catalog and real database price");
   const payload = {
@@ -230,6 +235,45 @@ try {
   a = await call("/api/admin/orders", "PATCH", { id: o2, status: "shipped" });
   assert.equal(a.r.status, 200);
   console.log("PASS verified offline payment gate and shipping");
+  const shipment = { carrier: "پست", code: "۰۰۱۲۳۴۵۶" };
+  assert.equal(
+    (
+      await call("/api/admin/orders", "PATCH", {
+        id: o2,
+        status: "shipped",
+        shipment,
+      })
+    ).r.status,
+    200,
+  );
+  const own = await call("/api/account/orders");
+  assert.equal(own.d.orders.find((o) => o.id === o2).shipment.code, "00123456");
+  cookie = await session("outsider@example.test");
+  assert.equal((await call("/api/account/orders")).d.orders.length, 0);
+  assert.equal(
+    (
+      await call("/api/admin/orders", "PATCH", {
+        id: o2,
+        status: "shipped",
+        shipment,
+      })
+    ).r.status,
+    403,
+  );
+  cookie = owner;
+  assert.equal(
+    (
+      await call("/api/admin/orders", "PATCH", {
+        id: o2,
+        status: "shipped",
+        shipment: { ...shipment, code: "??" },
+      })
+    ).r.status,
+    400,
+  );
+  console.log(
+    "PASS gallery, private tracking, normalized digits, owner and unrelated customer",
+  );
 } finally {
   server?.kill();
   await pool.end();

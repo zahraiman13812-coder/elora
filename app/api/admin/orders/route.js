@@ -27,6 +27,20 @@ export async function PATCH(req) {
       .object({
         id: z.string().uuid(),
         status: z.enum(["confirmed", "shipped", "cancelled", "paid"]),
+        shipment: z
+          .object({
+            carrier: z.string().trim().min(2).max(60),
+            code: z
+              .string()
+              .trim()
+              .transform((s) =>
+                s
+                  .replace(/[۰-۹]/g, (c) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)))
+                  .replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c))),
+              )
+              .pipe(z.string().regex(/^[A-Za-z0-9-]{4,60}$/)),
+          })
+          .optional(),
         reference: z.string().trim().min(3).max(100).optional(),
       })
       .safeParse(await req.json());
@@ -52,6 +66,22 @@ export async function PATCH(req) {
           [reference, id],
         );
         return;
+      }
+      if (p.data.shipment) {
+        if (
+          status !== "shipped" ||
+          !["confirmed", "shipped"].includes(o.status) ||
+          o.payment_status !== "paid"
+        )
+          fail("ثبت مرسوله فقط برای سفارش تأیید و پرداخت شده مجاز است.", 409);
+        const shipment = {
+          ...p.data.shipment,
+          sentAt: o.shipment?.sentAt || new Date().toISOString(),
+        };
+        await c.query("UPDATE orders SET shipment=$1::jsonb WHERE id=$2", [
+          JSON.stringify(shipment),
+          id,
+        ]);
       }
       if (o.status === status) return;
       if (

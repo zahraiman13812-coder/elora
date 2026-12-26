@@ -5,6 +5,7 @@ import Link from "next/link";
 import EmailLogin, { api } from "./EmailLogin.jsx";
 import Atelier from "./Atelier.jsx";
 import { samples } from "../lib/samples.js";
+import Gallery from "./Gallery.jsx";
 import Account from "./Account.jsx";
 import SizeGuide from "./SizeGuide.jsx";
 import { useSite } from "./Theme.jsx";
@@ -662,16 +663,12 @@ export default function Store({
                 </div>
                 <div className="detail-page-grid">
                   <div className="detail-media">
-                    <div
-                      className="detail-photo tilt-card"
-                      onPointerMove={tilt}
-                      onPointerLeave={resetTilt}
-                    >
-                      <img src={selected.image} alt={selected.name} />
-                      {selected.sample && (
-                        <span className="sample-label">تصویر نمونه</span>
-                      )}
-                    </div>
+                    <Gallery
+                      key={selected.id}
+                      product={selected}
+                      tilt={tilt}
+                      resetTilt={resetTilt}
+                    />
                     {selected.model_url && (
                       <ModelViewer
                         url={selected.model_url}

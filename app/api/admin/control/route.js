@@ -1,3 +1,6 @@
+import { sandbox, missing } from "../../../../lib/mail.js";
+import { paymentReady } from "../../../../lib/providers.js";
+import { config } from "../../../../lib/catalog.js";
 import {
   adminRole,
   json,
@@ -29,8 +32,19 @@ export async function GET() {
     const pages = (
       await getPool().query("SELECT * FROM shop_pages ORDER BY slug")
     ).rows;
+    const saved = await settings();
+    const cfg = config(saved.site);
     return json({
-      ...(await settings()),
+      ...saved,
+      readiness: {
+        testSender: sandbox(),
+        emailReady: !missing().length,
+        offline: cfg.paymentMode === "offline",
+        paymentConfigured: paymentReady(),
+        ordersOn: process.env.ORDERS_ENABLED === "true",
+        shipping: cfg.shipping,
+        enabled: cfg.enabled,
+      },
       role,
       staff: role === "owner" ? await list() : [],
       pages,

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Photos, Dispatch, Readiness } from "./Tools.jsx";
 import SizeChartEditor, {
   chartForSave,
 } from "../../components/SizeChartEditor.jsx";
@@ -147,7 +148,7 @@ export default function Admin() {
       setBusy(false);
     }
   }
-  async function transition(id, status) {
+  async function transition(id, status, shipment) {
     let reference;
     if (status === "paid") {
       reference = prompt(
@@ -164,9 +165,14 @@ export default function Admin() {
     )
       return;
     try {
-      await api("/api/admin/orders", "PATCH", { id, status, reference });
+      await api("/api/admin/orders", "PATCH", {
+        id,
+        status,
+        reference,
+        shipment,
+      });
       await refresh();
-      setMsg("وضعیت به‌روز شد.");
+      setMsg(shipment ? "مشخصات مرسوله ذخیره شد." : "وضعیت به‌روز شد.");
     } catch (e) {
       setMsg(e.message);
     }
@@ -316,6 +322,7 @@ export default function Admin() {
                 </button>
               ))}
             </div>
+            <Readiness data={control.readiness} products={products} />
             <section className="admin-panel">
               <h2>آخرین سفارش‌ها</h2>
               {orders.slice(0, 5).map((o) => (
@@ -490,6 +497,7 @@ export default function Admin() {
                   />
                 </label>
                 <Upload change={(url) => field("image", url)} />
+                <Photos key={form.id || "new"} form={form} field={field} />
                 <label>
                   آدرس مدل سه‌بعدی واقعی GLB (اختیاری)
                   <input
@@ -611,7 +619,9 @@ export default function Admin() {
             <h2>سفارش‌ها</h2>
             {orders.length ? (
               orders
-                .filter((o) => matches([o.phone, o.id, o.customer_name]))
+                .filter((o) =>
+                  matches([o.phone, o.id, o.customer_name, o.shipment?.code]),
+                )
                 .map((o) => (
                   <article className="order-card" key={o.id}>
                     <p dir="ltr">{o.id}</p>
@@ -678,14 +688,9 @@ export default function Admin() {
                           ثبت دریافت وجه آفلاین
                         </button>
                       )}
-                    {o.status === "confirmed" &&
+                    {["confirmed", "shipped"].includes(o.status) &&
                       o.payment_status === "paid" && (
-                        <button
-                          className="btn dark"
-                          onClick={() => transition(o.id, "shipped")}
-                        >
-                          ثبت ارسال
-                        </button>
+                        <Dispatch order={o} transition={transition} />
                       )}
                   </article>
                 ))
