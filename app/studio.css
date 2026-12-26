@@ -1,0 +1,356 @@
+.copy-lines,
+.studio,
+.admin-login,
+.account-top,
+.order-card,
+footer,
+.atelier-copy,
+.page-title {
+  overflow-wrap: anywhere;
+}
+.copy-lines,
+footer > span {
+  white-space: pre-line;
+}
+.store-logo {
+  max-width: 72px;
+  max-height: 54px;
+  object-fit: contain;
+}
+.header .nav > nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  min-width: 0;
+}
+.header .nav {
+  height: auto;
+  min-height: 74px;
+  padding-block: 10px;
+}
+.header .brand,
+.nav-icons {
+  flex-shrink: 0;
+}
+.header .wordmark {
+  max-width: 24vw;
+  overflow-wrap: anywhere;
+}
+.atelier-copy h1 {
+  font-size: clamp(54px, 5.9vw, 100px);
+}
+.studio,
+.admin-login {
+  --cream: #f8f3e9;
+  --cream2: #ede2d1;
+  --ink: #30251e;
+  --coffee: #654b38;
+  --line: #d9c9b5;
+  color: var(--ink);
+  background: var(--cream);
+}
+.admin-login {
+  border-radius: 20px;
+  max-width: min(420px, 92vw);
+  box-shadow: 0 20px 60px #54382216;
+}
+.admin-login h1 {
+  margin-block: 20px;
+}
+.studio {
+  max-width: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  min-height: 100svh;
+}
+.studio-side {
+  background: #34251f;
+  color: #f8ecdf;
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: auto;
+  padding: 20px 14px;
+  z-index: 5;
+}
+.studio-brand {
+  display: block;
+  font:
+    32px Elora,
+    serif;
+  text-align: center;
+  letter-spacing: 5px;
+  margin: 6px auto 24px;
+}
+.studio-brand small {
+  display: block;
+  font: 10px sans-serif;
+  letter-spacing: 6px;
+  color: #d9b795;
+}
+.studio-side button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 9px 16px;
+  border-radius: 10px;
+  white-space: nowrap;
+  margin: 2px 0;
+}
+.studio-side button:hover {
+  background: #ffffff13;
+}
+.studio-side [aria-current="page"] {
+  background: #e8d2b2;
+  color: #36251a;
+}
+.studio-body {
+  width: 100%;
+  min-width: 0;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 32px 4%;
+}
+.studio .admin-panel,
+.studio-kpi button,
+.studio-search {
+  background: #fffaf2;
+  border: 1px solid #e6daca;
+  border-radius: 16px;
+}
+.studio-welcome {
+  background:
+    linear-gradient(270deg, #37241eef, transparent),
+    url(/assets/showroom.webp) center 55% / cover;
+  color: #fff4e5;
+  padding: 32px;
+  border-radius: 18px;
+}
+.studio-welcome h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  margin: 10px 0 24px;
+}
+.studio-welcome span {
+  font:
+    13px Elora,
+    serif;
+  letter-spacing: 3px;
+}
+.studio-kpi,
+.studio-fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0;
+}
+.studio-kpi button {
+  text-align: right;
+  padding: 16px;
+}
+.studio-kpi strong {
+  display: block;
+  font-size: 32px;
+  color: #895a35;
+}
+.studio-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio-fields .wide {
+  grid-column: 1/-1;
+}
+.studio-row,
+.studio-actions,
+.media-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.studio .btn {
+  min-height: 43px;
+  padding: 8px 16px;
+  white-space: normal;
+}
+.studio-actions,
+.studio .admin-status {
+  position: sticky;
+  bottom: 0;
+  background: #fffaf2;
+  z-index: 2;
+}
+.studio .admin-status {
+  top: 0;
+  bottom: auto;
+  background: #e6d5bd;
+  border-radius: 10px;
+}
+.studio-search {
+  width: 100%;
+  padding: 12px 20px;
+  margin-bottom: 16px;
+}
+.studio
+  :is(
+    input,
+    textarea,
+    select,
+    form,
+    label,
+    .upload-field,
+    .variant-editor,
+    .admin-list button,
+    .studio-fields > div
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio .form input[type="color"] {
+  height: 52px;
+  padding: 4px;
+}
+.studio input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.media-row img {
+  width: 88px;
+  height: 86px;
+  object-fit: contain;
+}
+.studio .admin-list {
+  max-height: 55svh;
+  overflow: auto;
+}
+.studio .admin-grid {
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+}
+.studio .variant-editor {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio .form textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+@media (max-width: 1100px) {
+  .studio {
+    display: block;
+  }
+  .studio-side {
+    height: auto;
+    padding: 8px;
+  }
+  .studio-brand {
+    display: none;
+  }
+  .studio-side nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .studio-side button {
+    width: auto;
+    flex-shrink: 0;
+    padding: 7px 12px;
+  }
+  .studio .admin-status {
+    top: 68px;
+  }
+  .studio-body {
+    padding: 18px 3%;
+  }
+}
+@media (max-width: 850px) {
+  .header .nav {
+    min-height: 62px;
+    padding-block: 5px;
+  }
+  .atelier-copy h1 {
+    font-size: clamp(31px, 9vw, 55px);
+  }
+  .studio .admin-grid,
+  .studio-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-kpi {
+    gap: 5px;
+  }
+  .studio-kpi button {
+    padding: 9px 6px;
+    font-size: 14px;
+  }
+  .studio .admin-head h1 {
+    font-size: 29px;
+  }
+  .studio .admin-panel {
+    padding: 14px;
+  }
+  .studio .admin-list {
+    max-height: 230px;
+  }
+  .studio .btn {
+    font-size: 15px;
+    padding: 8px 11px;
+  }
+  .studio-welcome {
+    padding: 22px;
+  }
+  .studio-actions {
+    gap: 4px;
+  }
+  .studio .admin-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .store-logo {
+    max-width: 40px;
+  }
+}
+.studio-side button[aria-current="page"] {
+  background: #e8d2b2;
+  color: #36251a;
+}
+.studio-select {
+  display: none;
+}
+.header .wordmark {
+  max-width: 34vw;
+}
+@media (max-width: 850px) {
+  .studio-side nav {
+    display: none;
+  }
+  .studio-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    gap: 12px;
+  }
+  .studio-select select {
+    background: #f8edda;
+    color: #34251f;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-width: 0;
+    width: 64%;
+    height: 44px;
+  }
+  .header .wordmark {
+    font-size: clamp(20px, 6.3vw, 27px);
+    letter-spacing: 2px;
+    max-width: 35vw;
+  }
+  .header .mark {
+    flex-shrink: 0;
+  }
+  .header .wordmark small {
+    font-size: 5px;
+  }
+}
