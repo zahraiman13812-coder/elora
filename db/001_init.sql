@@ -62,3 +62,5 @@ CREATE TABLE IF NOT EXISTS payment_attempts (
  track_id text UNIQUE, payment_url text, created_at timestamptz NOT NULL DEFAULT now(), verified_at timestamptz
 );
 ALTER TABLE payment_attempts ADD COLUMN IF NOT EXISTS last_checked_at timestamptz;
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS size_chart jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(size_chart)='array');
