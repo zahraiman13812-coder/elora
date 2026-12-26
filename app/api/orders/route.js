@@ -1,0 +1,23 @@
+import {tx} from '../../../lib/db.js';
+import {checkoutSchema} from '../../../lib/validation.js';
+import {sameOrigin,json,error,fail} from '../../../lib/security.js';
+import {config} from '../../../lib/catalog.js';
+export const runtime='nodejs';
+export async function POST(req){try{
+ if(!sameOrigin(req))return json({error:'درخواست نامعتبر'},403);
+ const cfg=config();if(!cfg.enabled)return json({error:'ثبت سفارش هنوز فعال نشده است.'},503);
+ const parsed=checkoutSchema.safeParse(await req.json());if(!parsed.success)return json({error:'اطلاعات سفارش را بررسی کنید.'},400);
+ const d=parsed.data;
+ const result=await tx(async c=>{
+  await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',[d.key]);
+  const existing=(await c.query('SELECT id,total_toman,phone FROM orders WHERE request_key=$1',[d.key])).rows[0];
+  if(existing){if(existing.phone!==d.phone)fail('شناسه درخواست نامعتبر است.',409);return {id:existing.id,total:Number(existing.total_toman)}}
+  const ids=d.items.map(x=>x.id).sort();
+  const {rows}=await c.query('SELECT v.*,p.name,p.active AS product_active FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=ANY($1::uuid[]) ORDER BY v.id FOR UPDATE OF v,p',[ids]);
+  let subtotal=0;
+  for(const item of d.items){const v=rows.find(x=>x.id===item.id);if(!v||!v.active||!v.product_active||v.stock<item.quantity)fail('موجودی تغییر کرده؛ سبد را بازبینی کنید.',409);if(v.price_toman!==item.expectedPrice)fail('قیمت تغییر کرده؛ سبد را بازبینی کنید.',409);subtotal+=v.price_toman*item.quantity}
+  const order=(await c.query('INSERT INTO orders(request_key,customer_name,phone,address,postal_code,subtotal_toman,shipping_toman) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,total_toman',[d.key,d.name,d.phone,d.address,d.postal,subtotal,cfg.shipping])).rows[0];
+  for(const item of d.items){const v=rows.find(x=>x.id===item.id);await c.query('UPDATE variants SET stock=stock-$1 WHERE id=$2',[item.quantity,v.id]);await c.query('INSERT INTO order_items(order_id,variant_id,product_name,size,color,sku,quantity,price_toman) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[order.id,v.id,v.name,v.size,v.color,v.sku,item.quantity,v.price_toman])}
+  await c.query("INSERT INTO order_events(order_id,to_status) VALUES($1,'pending')",[order.id]);return {id:order.id,total:Number(order.total_toman)}
+ });return json({...result,status:'pending',payment:'unpaid'},201)
+ }catch(e){return error(e)}}
