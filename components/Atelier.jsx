@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { useRotation } from "./Rotation.jsx";
+import { useRef } from "react";
 import {
   ChevronRight,
   ChevronLeft,
@@ -11,20 +12,21 @@ import Link from "next/link";
 
 export default function Atelier({ items }) {
   const site = useSite();
-  const [step, turn] = useState(0);
-  const start = useRef(null),
-    stage = useRef(null);
+  const stage = useRef(null);
   const n = items.length;
-  const index = ((step % n) + n) % n;
+  const { index, shift, move, gestures, toggle, playing } = useRotation(
+    stage,
+    n,
+    true,
+  );
   const item = items[index];
-  function move(delta) {
-    turn((s) => s + delta);
-  }
   function reset() {
     stage.current.style.setProperty("--tilt", "0deg");
     stage.current.style.setProperty("--rise", "0deg");
   }
   function pointer(e) {
+    gestures.onPointerMove(e);
+    if (e.pointerType !== "mouse" || e.buttons) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = stage.current.getBoundingClientRect();
     stage.current.style.setProperty(
@@ -53,12 +55,6 @@ export default function Atelier({ items }) {
       className="atelier"
       style={{ "--stage": 'url("' + site.background + '")' }}
       aria-label="ویترین سه‌بعدی الورا"
-      onKeyDown={(e) => {
-        if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-          e.preventDefault();
-          move(e.key === "ArrowRight" ? -1 : 1);
-        }
-      }}
     >
       <div className="atelier-copy">
         <span className="signature" lang="en">
@@ -80,39 +76,23 @@ export default function Atelier({ items }) {
           tabIndex={0}
           role="group"
           aria-label="چرخش با کشیدن یا کلیدهای جهت"
+          {...gestures}
           onPointerMove={pointer}
           onPointerLeave={reset}
-          onPointerCancel={() => {
-            start.current = null;
-            reset();
-          }}
-          onPointerDown={(e) => {
-            start.current = e.clientX;
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerUp={(e) => {
-            if (start.current === null) return;
-            const dx = e.clientX - start.current;
-            if (Math.abs(dx) > 22) move(dx > 0 ? -1 : 1);
-            else {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const x = (e.clientX - rect.left) / rect.width;
-              if (x < 0.32 || x > 0.68) move(x < 0.32 ? -1 : 1);
-            }
-            start.current = null;
-            reset();
-          }}
+          data-dragging={!!shift}
         >
           <div className="atelier-wheel">
             {items.map((p, i) => {
               let offset = (i - index + n) % n;
               if (offset > n / 2) offset -= n;
+              if (n === 2 && offset === 1 && shift < 0) offset = -1;
+              offset -= shift;
               return (
                 <div
                   key={p.id}
                   className="atelier-frame"
                   style={{
-                    opacity: Math.abs(offset) > 1 ? 0 : 1,
+                    opacity: Math.min(1, Math.max(0, 2 - Math.abs(offset))),
                     transform:
                       "translate(-50%,-50%) translateX(" +
                       offset * 83 +
@@ -143,7 +123,7 @@ export default function Atelier({ items }) {
             <ChevronRight />
           </button>
           <Link
-            aria-live="polite"
+            aria-live={playing ? "off" : "polite"}
             href={"/product/" + encodeURIComponent(item.slug)}
           >
             <small>
@@ -164,6 +144,7 @@ export default function Atelier({ items }) {
           </button>
         </div>
         <span className="drag-tip">
+          {toggle}
           <MoveHorizontal size={17} /> برای چرخاندن بکشید
         </span>
       </div>

@@ -2463,3 +2463,31 @@ body h3,
     transition: none;
   }
 }
+.atelier-stage[data-dragging="true"] .atelier-frame,
+.scene-viewport[data-dragging="true"] .css-ring {
+  transition: none;
+}
+.scene-viewport {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.atelier-stage {
+  touch-action: pan-y pinch-zoom;
+}
+.drag-tip .rotation-toggle {
+  display: inline-grid;
+  place-items: center;
+  background: var(--cream);
+  color: var(--coffee);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .css-ring,
+  .css-showroom {
+    transition: none;
+  }
+}
